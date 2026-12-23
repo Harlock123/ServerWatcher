@@ -11,6 +11,34 @@ public class ConfigurationService
     private const string ConfigFileName = "serverconfig.json";
     private readonly PasswordEncryptionService _encryptionService;
 
+    /// <summary>serverconfig.json beside the program (see <see cref="ConfigFolder"/>).</summary>
+    public static string ConfigPath =>
+        Path.Combine(ConfigFolder(Environment.ProcessPath, AppContext.BaseDirectory), ConfigFileName);
+
+    /// <summary>
+    /// The folder serverconfig.json lives in: the program's own folder. Not AppContext.BaseDirectory, which in the
+    /// single-file download is the temporary folder the program unpacks itself to. In a macOS app bundle
+    /// (X/ServerWatcher.app/Contents/MacOS/ServerWatcher) it is the folder the bundle is in, X, so editing the
+    /// config doesn't break the bundle's signature. Started as "dotnet ServerWatcher.dll", the process is dotnet
+    /// itself, so then it is <paramref name="baseDirectory"/>, the .dll's folder.
+    /// </summary>
+    public static string ConfigFolder(string? processPath, string baseDirectory)
+    {
+        if (processPath is null
+            || Path.GetFileNameWithoutExtension(processPath).Equals("dotnet", StringComparison.OrdinalIgnoreCase)
+            || Path.GetDirectoryName(processPath) is not { Length: > 0 } dir)
+            return baseDirectory;
+
+        var contents = Path.GetDirectoryName(dir);
+        var bundle = contents is null ? null : Path.GetDirectoryName(contents);
+        if (Path.GetFileName(dir) == "MacOS" && Path.GetFileName(contents) == "Contents"
+            && bundle is not null && bundle.EndsWith(".app", StringComparison.OrdinalIgnoreCase)
+            && Path.GetDirectoryName(bundle) is { Length: > 0 } beside)
+            return beside;
+
+        return dir;
+    }
+
     public ConfigurationService()
     {
         _encryptionService = new PasswordEncryptionService();
@@ -20,7 +48,7 @@ public class ConfigurationService
     {
         try
         {
-            var configPath = Path.Combine(AppContext.BaseDirectory, ConfigFileName);
+            var configPath = ConfigPath;
 
             if (!File.Exists(configPath))
             {
@@ -65,7 +93,7 @@ public class ConfigurationService
     {
         try
         {
-            var configPath = Path.Combine(AppContext.BaseDirectory, ConfigFileName);
+            var configPath = ConfigPath;
             var json = JsonSerializer.Serialize(config, new JsonSerializerOptions
             {
                 WriteIndented = true

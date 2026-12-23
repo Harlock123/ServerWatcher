@@ -19,9 +19,31 @@ An Avalonia-based .NET 9 desktop application that monitors SSH connectivity to m
 - Scrollable server list to accommodate any number of servers
 - Cross-platform support (Windows, Linux, macOS)
 
+## Download and install
+
+Each [release](https://github.com/Harlock123/ServerWatcher/releases) has one self-contained download per system
+(no .NET to install), with a sample `serverconfig.json`; the
+[latest](https://github.com/Harlock123/ServerWatcher/releases/tag/latest) pre-release is the newest build of `master`.
+
+- **Windows** (`win-x64`, `win-arm64`): unzip and run `ServerWatcher.exe`.
+- **macOS** (`osx-arm64` for Apple silicon, `osx-x64` for Intel): untar and open `ServerWatcher.app`; keep
+  `serverconfig.json` beside the app. It isn't signed with an Apple developer ID, so the first time macOS won't open
+  it: choose **Done**, then open **System Settings › Privacy & Security**, scroll down to the note about
+  ServerWatcher and click **Open Anyway**. If macOS says instead that the app "is damaged and can't be opened", it
+  isn't: in Terminal, in the folder the app is in, run this once and open it again:
+  ```bash
+  xattr -dr com.apple.quarantine ServerWatcher.app
+  ```
+- **Linux** (`linux-x64`, `linux-arm64`): untar and run `./ServerWatcher`. To put it in the app launcher with its
+  icon, run `./ServerWatcher install-desktop` once (`./ServerWatcher uninstall-desktop` takes it out again; after
+  moving the program, run `install-desktop` again).
+
+`ServerWatcher --version` prints the version and exits.
+
 ## Configuration
 
-The application reads from a `serverconfig.json` file that must be placed in the same directory as the executable.
+The application reads from a `serverconfig.json` file that must be placed in the same directory as the executable
+(on macOS, in the folder that holds `ServerWatcher.app`).
 
 ### Configuration File Format
 
@@ -85,11 +107,15 @@ The application reads from a `serverconfig.json` file that must be placed in the
 - .NET 9 SDK
 - SSH access to test servers (optional, for testing)
 
-### Build
+### Build and test
 
 ```bash
-dotnet build ServerWatcher/ServerWatcher.csproj
+dotnet build ServerWatcher.sln
+dotnet test ServerWatcher.sln
 ```
+
+GitHub Actions (`.github/workflows/build.yml`) builds with warnings as errors, runs the tests and publishes every
+platform on each push; the macOS app bundle is built and signed (ad hoc) on a Mac runner.
 
 ### Run
 
@@ -115,7 +141,7 @@ To create a standalone, self-contained executable that doesn't require .NET runt
 publish-windows.bat
 
 # Or manually:
-dotnet publish ServerWatcher/ServerWatcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/win-x64
+dotnet publish ServerWatcher/ServerWatcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/win-x64
 ```
 
 #### Linux
@@ -126,7 +152,7 @@ chmod +x publish-linux.sh
 ./publish-linux.sh
 
 # Or manually:
-dotnet publish ServerWatcher/ServerWatcher.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/linux-x64
+dotnet publish ServerWatcher/ServerWatcher.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/linux-x64
 ```
 
 #### macOS
@@ -137,7 +163,7 @@ chmod +x publish-macos.sh
 ./publish-macos.sh
 
 # Or manually:
-dotnet publish ServerWatcher/ServerWatcher.csproj -c Release -r osx-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/osx-x64
+dotnet publish ServerWatcher/ServerWatcher.csproj -c Release -r osx-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/osx-x64
 ```
 
 The published executable will be in the `publish/[platform]` directory along with the `serverconfig.json` file. The configuration file remains separate and can be edited without rebuilding the application.
@@ -234,6 +260,9 @@ The application provides password encryption to protect credentials in the confi
 
 ```
 ServerWatcher/
+├── Assets/                      # AppIcon.svg / AppIcon-small.svg, make-icons.sh and the icons it renders
+├── Desktop/
+│   └── DesktopEntry.cs          # Linux install-desktop / uninstall-desktop
 ├── Models/
 │   ├── AppConfiguration.cs      # Configuration data model
 │   ├── ServerConfig.cs          # Server configuration
@@ -248,6 +277,8 @@ ServerWatcher/
 ├── Views/
 │   └── MainWindow.axaml         # Main window UI with dual status indicators
 └── serverconfig.json            # Configuration file
+ServerWatcher.Tests/             # xUnit tests (desktop entry, config location)
+packaging/                       # macOS Info.plist, release notes' install section
 ```
 
 ## Technologies Used

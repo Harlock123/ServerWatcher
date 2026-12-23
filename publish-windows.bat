@@ -8,6 +8,7 @@ dotnet publish ServerWatcher/ServerWatcher.csproj ^
     --self-contained true ^
     -p:PublishSingleFile=true ^
     -p:IncludeNativeLibrariesForSelfExtract=true ^
+    -p:IncludeAllContentForSelfExtract=true ^
     -p:EnableCompressionInSingleFile=true ^
     -o publish/win-x64
 

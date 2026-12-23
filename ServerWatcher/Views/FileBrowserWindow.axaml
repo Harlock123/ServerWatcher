@@ -8,6 +8,7 @@
         x:Class="ServerWatcher.Views.FileBrowserWindow"
         x:DataType="vm:FileBrowserViewModel"
         Title="Remote File Browser"
+        Icon="/Assets/AppIcon.ico"
         Width="700" Height="500">
 
     <Design.DataContext>

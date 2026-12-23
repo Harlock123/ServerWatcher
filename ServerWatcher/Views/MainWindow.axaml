@@ -8,7 +8,7 @@
         x:Class="ServerWatcher.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         x:Name="MainWin"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/AppIcon.ico"
         Title="Server Watcher - SSH Connection Monitor"
         Width="1100" Height="600">
 

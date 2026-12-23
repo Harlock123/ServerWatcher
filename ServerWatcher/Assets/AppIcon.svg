@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- ServerWatcher's icon: a stack of servers with their status lights (two up, one down) and a heartbeat
+       line checking on them, on the dark panel the AVA apps share.
+       The source of AppIcon.ico, AppIcon.png and AppIcon.icns: run make-icons.sh after changing it.
+       AppIcon-small.svg is the same picture with fewer lines, for 24 px and under. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24283b"/>
+      <stop offset="1" stop-color="#16161e"/>
+    </linearGradient>
+    <linearGradient id="unit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7aa2f7"/>
+      <stop offset="1" stop-color="#3d59a1"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#panel)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#7aa2f7" stroke-opacity="0.55" stroke-width="5"/>
+
+  <!-- three servers, each with its drive slots and a status light -->
+  <g>
+    <rect x="40" y="36" width="176" height="42" rx="11" fill="url(#unit)"/>
+    <rect x="40" y="88" width="176" height="42" rx="11" fill="url(#unit)"/>
+    <rect x="40" y="140" width="176" height="42" rx="11" fill="url(#unit)"/>
+  </g>
+  <g stroke="#1a1b26" stroke-opacity="0.7" stroke-width="7" stroke-linecap="round">
+    <path d="M60 57 H128 M60 109 H128 M60 161 H128"/>
+  </g>
+  <circle cx="190" cy="57" r="10" fill="#9ece6a" stroke="#1a1b26" stroke-width="3"/>
+  <circle cx="190" cy="109" r="10" fill="#9ece6a" stroke="#1a1b26" stroke-width="3"/>
+  <circle cx="190" cy="161" r="10" fill="#f7768e" stroke="#1a1b26" stroke-width="3"/>
+
+  <!-- the heartbeat that watches them -->
+  <path d="M36 210 H92 L108 186 L126 230 L144 196 L156 210 H220" fill="none" stroke="#1a1b26" stroke-width="20"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 210 H92 L108 186 L126 230 L144 196 L156 210 H220" fill="none" stroke="#9ece6a" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

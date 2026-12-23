@@ -65,7 +65,7 @@ public class SshConnectionService
         ServerConfig server,
         CredentialGroup credentials)
     {
-        return await Task.Run(() =>
+        return await Task.Run<(bool Success, List<RemoteFileInfo>? Files, string Message)>(() =>
         {
             try
             {
